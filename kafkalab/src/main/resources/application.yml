@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: kafkalab
+
+  kafka:
+    bootstrap-servers:
+      - localhost:9092
+      - localhost:9093
+      - localhost:9094
+  
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    
+    consumer:
+      group-id: messages-consumer-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+server:
+  port: 8080
+
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  application:
+    name: kafka Lab
+    description: Projeto educacional Apache Kafka
+    version: 1.0.0
+
+app:
+  kafka:
+    topics:
+      messages: messages
