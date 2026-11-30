@@ -17,4 +17,13 @@ public class KafkaTopicConfig {
                 .replicas(3)
                 .build();
     }
+
+    @Bean
+    public NewTopic messagesDltTopic(@Value("${app.kafka.topics.messages-dlt}") String topicName) {
+
+        return TopicBuilder.name(topicName)
+                .partitions(3)
+                .replicas(3)
+                .build();
+    }
 }

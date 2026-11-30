@@ -46,3 +46,4 @@ app:
   kafka:
     topics:
       messages: messages
+      messages-dlt: messages-dlt
