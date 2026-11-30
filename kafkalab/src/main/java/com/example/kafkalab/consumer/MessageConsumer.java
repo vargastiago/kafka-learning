@@ -20,9 +20,34 @@ public class MessageConsumer {
                 Topic: {}
                 Partition: {}
                 Offset: {}
+                Key: {}
                 Value: {}
                 """,
                 Thread.currentThread().getName(),
+                record.topic(),
+                record.partition(),
+                record.offset(),
+                record.key(),
+                record.value());
+
+        if (record.value().contains("FAIL")) {
+            throw new RuntimeException("Falha simulada durante o processamento da mensagem.");
+        }
+
+        log.info("Mensagem processada com sucesso: {}", record.value());
+    }
+
+    @KafkaListener(topics = "${app.kafka.topics.messages-dlt}", groupId = "messages-dlt-inspector")
+    public void consumeDlt(ConsumerRecord<String, String> record) {
+
+        log.warn("""
+                Mensagem recebida na DLT!
+                Topic: {}
+                Partition: {}
+                Offset: {}
+                Key: {}
+                Value: {}
+                """,
                 record.topic(),
                 record.partition(),
                 record.offset(),
