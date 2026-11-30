@@ -28,10 +28,10 @@ O tópico `messages` é criado automaticamente com 3 partições e 3 réplicas.
 ## Pré-requisitos
 
 - JDK 25
-- Apache Kafka acessível nos endereços configurados
+- Docker Engine ou Docker Desktop com o plugin Docker Compose
 - Maven, opcionalmente por meio do Maven Wrapper incluído no projeto
 
-A aplicação espera os brokers Kafka em:
+O ambiente Kafka local é composto por três controllers em modo KRaft, três brokers e volumes persistentes. Os brokers ficam disponíveis no host em:
 
 - `localhost:9092`
 - `localhost:9093`
@@ -41,7 +41,19 @@ Esses endereços podem ser alterados em `kafkalab/src/main/resources/application
 
 ## Executando o projeto
 
-Na raiz do diretório `kafkalab`, execute:
+Na raiz do repositório, inicialize o cluster Kafka:
+
+```bash
+docker compose up -d
+```
+
+Aguarde os brokers ficarem saudáveis. Consulte o estado dos containers com:
+
+```bash
+docker compose ps
+```
+
+Em seguida, na raiz do diretório `kafkalab`, execute a API:
 
 ```bash
 ./mvnw spring-boot:run
@@ -54,6 +66,42 @@ mvnw.cmd spring-boot:run
 ```
 
 A API inicia na porta `8080`.
+
+Para encerrar o ambiente Kafka:
+
+```bash
+docker compose down
+```
+
+Para remover também os dados persistidos do cluster:
+
+```bash
+docker compose down -v
+```
+
+## Serviços opcionais
+
+O Compose inclui o Schema Registry e o ksqlDB como serviços opcionais controlados por profiles.
+
+Schema Registry:
+
+```bash
+docker compose --profile schema up -d
+```
+
+Disponível em `http://localhost:8081`.
+
+Schema Registry e ksqlDB:
+
+```bash
+docker compose --profile ksql up -d
+```
+
+O ksqlDB Server fica disponível em `http://localhost:8088`. Para abrir o ksqlDB CLI:
+
+```bash
+docker compose --profile ksql run --rm ksqldb-cli
+```
 
 ## Publicando uma mensagem
 
@@ -87,7 +135,7 @@ As principais configurações estão em `kafkalab/src/main/resources/application
 |---|---:|---|
 | `server.port` | `8080` | Porta da API |
 | `app.kafka.topics.messages` | `messages` | Nome do tópico |
-| `spring.kafka.bootstrap-servers` | `localhost:9092-9094` | Brokers Kafka |
+| `spring.kafka.bootstrap-servers` | `localhost:9092,9093,9094` | Brokers Kafka |
 | `spring.kafka.consumer.group-id` | `messages-consumer-group` | Grupo do consumidor |
 | `spring.kafka.consumer.auto-offset-reset` | `earliest` | Offset inicial para novos consumidores |
 
