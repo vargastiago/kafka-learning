@@ -26,4 +26,13 @@ public class KafkaTopicConfig {
                 .replicas(3)
                 .build();
     }
+
+    @Bean
+    public NewTopic ordersTopic(@Value("${app.kafka.topics.orders}") String topicName) {
+
+        return TopicBuilder.name(topicName)
+                .partitions(3)
+                .replicas(3)
+                .build();
+    }
 }
