@@ -1,6 +1,21 @@
 spring:
   application:
     name: kafkalab
+  
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
 
   kafka:
     bootstrap-servers:
@@ -47,3 +62,4 @@ app:
     topics:
       messages: messages
       messages-dlt: messages-dlt
+      orders: orders
