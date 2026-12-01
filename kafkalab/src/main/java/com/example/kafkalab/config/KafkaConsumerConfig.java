@@ -10,6 +10,8 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
 
+import com.example.kafkalab.exception.InvalidMessageException;
+
 @Configuration
 public class KafkaConsumerConfig {
 
@@ -17,9 +19,14 @@ public class KafkaConsumerConfig {
     public DefaultErrorHandler kafkErrorHandler(KafkaTemplate<String, String> kafkaTemplate) {
 
         var recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate);
+        recoverer.setFailIfSendResultIsError(true);
+
         var backoff = new FixedBackOff(1000, 2);
 
-        return new DefaultErrorHandler(recoverer, backoff);
+        var errorHandler = new DefaultErrorHandler(recoverer, backoff);
+        errorHandler.addNotRetryableExceptions(InvalidMessageException.class);
+
+        return errorHandler;
     }
 
     @Bean
